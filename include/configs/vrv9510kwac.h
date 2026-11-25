@@ -69,13 +69,17 @@
 #define CONFIG_LTQ_ADVANCED_CONSOLE
 #define CONFIG_BAUDRATE			115200
 #define CONFIG_CONSOLE_ASC		1
-#define CONFIG_BOOTDELAY 3 
+#define CONFIG_BOOTDELAY		3
 
 /* Commands */
 #define CONFIG_CMD_PING
 #define CONFIG_CMD_MISC
 #define CONFIG_CMD_ECHO
 #define CONFIG_CMD_TFTPPUT
+#define CONFIG_ENV_UPDATE_UBOOT		\
+	"update_uboot=tftpboot $(loadaddr) $(tftppath)$(u-boot);"		\
+	"nand erase $(f_uboot_addr) $(filesize);"		\
+	"nand write $(loadaddr) $(f_uboot_addr) $(filesize)\0"
 
 /* Boot */
 #define CONFIG_MIPS_BOOT_FDT
@@ -100,6 +104,7 @@
 #include <asm/arch/config.h>
 
 #define CONFIG_EXTRA_ENV_SETTINGS	\
-	CONFIG_ENV_LANTIQ_DEFAULTS
+	CONFIG_ENV_UPDATE_UBOOT
+	/* CONFIG_ENV_LANTIQ_DEFAULTS */
 
 #endif /* __CONFIG_H */

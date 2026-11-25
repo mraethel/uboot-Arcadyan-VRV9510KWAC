@@ -38,6 +38,7 @@
 
     runHook postInstall
   '';
+  dontStrip = true;
   shellHook = ''
     export CROSS_COMPILE=mips-unknown-linux-gnu-
   '';

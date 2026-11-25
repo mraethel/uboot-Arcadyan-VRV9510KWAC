@@ -14,11 +14,13 @@
 #include <asm/lantiq/mem.h>
 #include <asm/arch/gphy.h>
 
-#define GPIO_WPS_BUTTON 6
-#define GPIO_SERVICE_BUTTON 22
+#define GPIO_WLAN_BUTTON 5
+#define GPIO_LOGIN_BUTTON 6
+#define GPIO_DECT_SEARCH_BUTTON 22
 #define GPIO_POWER_LED 38
-#define GPIO_WIRELESS_LED 47
-#define GPIO_SERVICE_LED 41
+#define GPIO_WLAN_LED 47
+#define GPIO_LOGIN_LED 40
+#define GPIO_DECT_SEARCH_LED 41
 
 #if defined(CONFIG_SPL_BUILD)
 #define do_gpio_init	1
@@ -47,8 +49,8 @@ static void gpio_init(void)
 	/* GPIO 3.1 as output for NAND Read */
 	gpio_set_altfunc(49, GPIO_ALTSEL_SET, GPIO_ALTSEL_CLR, GPIO_DIR_OUT);
 
-	gpio_request(GPIO_SERVICE_LED, "");
-	gpio_request(GPIO_WIRELESS_LED, "");
+	gpio_request(GPIO_DECT_SEARCH_LED, "");
+	gpio_request(GPIO_WLAN_LED, "");
 	gpio_request(GPIO_POWER_LED, "");
 	gpio_direction_output(GPIO_POWER_LED, 0);
 }
@@ -74,24 +76,34 @@ int board_early_init_f(void)
 int board_late_init(void)
 {
 #if defined(CONFIG_SYS_BOOT_NANDSPL)
-	if (!gpio_get_value(GPIO_SERVICE_BUTTON)) {
-		gpio_direction_output(GPIO_SERVICE_LED, 0);
-		printf("Service button pressed! Launching firmware via tftpboot...\n");
+	setenv("flash_openwrt", "nand read $loadaddr $f_kernel_addr $f_kernel_size && bootm $loadaddr");
+	setenv("bootcmd", "run flash_openwrt");
+
+	if (!gpio_get_value(GPIO_DECT_SEARCH_BUTTON)) {
+		gpio_direction_output(GPIO_DECT_SEARCH_LED, 0);
+		printf("Telefon Suchen button pressed! Launching firmware via tftpboot...\n");
 		setenv("tftp_rescue", "sleep 5; tftpboot rescue.bin && bootm $fileaddr");
 		setenv("bootcmd", "run tftp_rescue");
 		return 0;
 	}
 
-	if (!gpio_get_value(GPIO_WPS_BUTTON)) {
-		gpio_direction_output(GPIO_WIRELESS_LED, 0);
-		printf("WPS button pressed! Launching OEM firmware...\n");
+	if (!gpio_get_value(GPIO_LOGIN_BUTTON)) {
+		gpio_direction_output(GPIO_LOGIN_LED, 0);
+		printf("Anmelden button pressed! Launching OEM firmware...\n");
 		setenv("bootcmd", "run flash_flash2");
 		return 0;
 	}
-	
-	printf("Launching OpenWrt...\n");
-	setenv("flash_openwrt", "nand read $loadaddr $f_kernel_addr $f_kernel_size && bootm $loadaddr");
-	setenv("bootcmd", "run flash_openwrt");
+
+	if (!gpio_get_value(GPIO_WLAN_BUTTON)) {
+		gpio_direction_output(GPIO_WLAN_LED, 0);
+		printf("WLAN button pressed! Launching OpenWrt...\n");
+		return 0;
+	}
+
+  if (getenv("nextTimeBootImage") == "2") {
+		setenv("bootcmd", "run flash_flash2");
+		return 0;
+	};
 #endif
 
 	return 0;
